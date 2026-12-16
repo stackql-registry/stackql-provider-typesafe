@@ -139,7 +139,8 @@ try {
   r = await runSql(evalSql('model', STATE, Q_NOUL, 'jev-typo'));
   check('unknown model -> 400 api_usage_error "Unknown model" surfaced', r.err && /400/.test(r.err) && /Unknown model: jev-typo/.test(r.err), r.err || 'no error');
   r = await runSql(`SELECT model FROM ${EVAL} WHERE state = ${sqlStr(STATE)} AND model = 'jev-latest'`);
-  check('missing `questions` cannot route (required body field)', r.err && /cannot find matching operation|no appropriate method/.test(r.err), r.err || 'no error');
+  // stackql v1.0+ (omnisdk) names the missing field: "no satisfiable select method (evaluate needs questions)"
+  check('missing `questions` cannot route (required body field)', r.err && /cannot find matching operation|no appropriate method|no satisfiable select method \(evaluate needs questions\)/.test(r.err), r.err || 'no error');
   r = await runSql(`SELECT name FROM ${PROVIDER_NAME}.models.models`, { TYPESAFE_API_KEY: undefined });
   check('TYPESAFE_API_KEY unset -> no row, error surfaced (403 or credential error)', r.err || !(r.rows && r.rows.length), JSON.stringify(r.rows));
 

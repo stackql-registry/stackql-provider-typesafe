@@ -7,21 +7,21 @@
       "openapi": "3.1.0",
       "paths": 2,
       "operations": 2,
-      "sha256": "a191f8a7df6bd6fedced8120dd0fd106f88575d1d1c8360d08900a6c7c0360d5",
-      "sanitized_sha256": "00bb0580854e0caf0d1342ea54b3d3da82984be1a57131c026c3b4fcca5b5fc1",
+      "sha256": "3ca93b6e6b9aa8d7820531b78c66ed7a9798b11e6e163ad96b140fb3d75fbcf4",
+      "sanitized_sha256": "b2fe9c2b6cfdb12600995f9c7e40b1437174404d745879e472e1a46c5d668d71",
       "fixes": {
-        "type_null_to_nullable": 7,
+        "type_null_to_nullable": 9,
         "type_array_lowered": 0,
         "numeric_exclusive_bounds": 0,
         "property_names_removed": 0,
         "schema_dialect_key_removed": 0,
-        "const_to_enum": 6,
+        "const_to_enum": 9,
         "hide_definitions_removed": 0,
         "openapi_3_1_2_to_3_1_1": 0
       },
       "redactions": {},
-      "bytes": 14158,
-      "fetched": "2026-10-04"
+      "bytes": 22467,
+      "fetched": "2026-12-16"
     }
   }
 }
