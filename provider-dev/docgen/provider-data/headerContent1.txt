@@ -16,6 +16,7 @@ description: Run Jev, TypeSafe AI's System One decision model, as a SELECT - typ
 custom_edit_url: null
 image: /img/stackql-typesafe-provider-featured-image.png
 id: 'provider-intro'
+softwareApplication: true
 ---
 
 import CopyableCode from '@site/src/components/CopyableCode/CopyableCode';
