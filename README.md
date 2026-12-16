@@ -101,7 +101,7 @@ make pre-normalize   # provider-specific passes in provider-dev/scripts/pre_norm
 make normalize       # provider-utils: allOf flatten, oneOf/anyOf lowering, bare-array wrap
 ```
 
-Pass 2 of `pre_normalize.mjs` lowers the vendor's nine `string | object | array (| null)` content unions (`state`, `instructions`, criteria descriptions, the score legend) to `string` so normalize does not leave `additionalProperties: true` and `items: {}` beside a string property. On the SQL surface those values are always strings; a JSON-looking string is sent as the JSON it encodes.
+Pass 2 of `pre_normalize.mjs` lowers the vendor's twelve `string | object | array (| null)` content unions (`state`, `instructions`, criteria descriptions, the score legend) to `string` so normalize does not leave `additionalProperties: true` and `items: {}` beside a string property. On the SQL surface those values are always strings; a JSON-looking string is sent as the JSON it encodes.
 
 ## 4. Generate
 
