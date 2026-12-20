@@ -190,10 +190,33 @@ pinRootPaths();
 setNativeCasing(WIRE_CASING);
 // 3. DELETE bodies
 naiveDeleteBodies();
-// 4-9. not needed by the TypeSafe API: the evaluation POST returns one
+// 7. `state` takes a string, an object or an array (the vendor's content
+// union, lowered to string by pre_normalize pass 2). stackql v1 coerces a body
+// value by its declared type, so a JSON state would go out as JSON text. This
+// transform sends `state` as the JSON it encodes when the whole string is a
+// sequence of JSON tokens enclosed in {} or [], and as a string otherwise.
+// The template language has no JSON parser, so the test is lexical: prose that
+// merely starts and ends with brackets has bare words and stays a string, and
+// token-valid but malformed JSON (`{"a" 1}`) reaches the API, which answers
+// 4xx. The group is optional because getRegexpFirstMatch fails on no match.
+const JSON_TOKENS = '(?:[\\s{}\\[\\]:,]|"(?:[^"\\\\\\x00-\\x1f]|\\\\.)*"|-?[0-9]+(?:\\.[0-9]+)?(?:[eE][-+]?[0-9]+)?|true|false|null)*';
+setRequestTransform('systemone', 'evaluations', 'evaluate', [
+  '{{- $sep := "" -}}',
+  '{',
+  '{{- range $key, $value := . -}}',
+  '{{- $json := "" -}}',
+  '{{- if eq $key "state" -}}',
+  `{{- $json = getRegexpFirstMatch (printf "%v" $value) \`^(?:\\s*(\\{${JSON_TOKENS}\\}|\\[${JSON_TOKENS}\\])\\s*$)?\` -}}`,
+  '{{- end -}}',
+  '{{- $sep }}{{ toJson $key }}:{{ if $json }}{{ $json }}{{ else }}{{ toJson $value }}{{ end -}}',
+  '{{- $sep = "," -}}',
+  '{{- end -}}',
+  '}'
+].join('\n'), 'golang_template_json_v0.3.0');
+// 4-6, 8, 9. not needed by the TypeSafe API: the evaluation POST returns one
 // object row (no objectKey), neither operation pages or takes query
-// parameters (no pagination, no pushdown), every payload is JSON (no
-// transforms) and the wire is snake_case (no aliases). The retry policy for
+// parameters (no pagination, no pushdown), every response is JSON (no
+// response transforms) and the wire is snake_case (no aliases). The retry policy for
 // the vendor's 429 / 529 contract is the generator's --service-config
 // (provider-dev/config/service_config.json); it must sit at service level
 // because the engine does not consult a provider-level retry block
