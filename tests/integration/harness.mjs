@@ -70,7 +70,8 @@ export function makeRunSql(registry, baseEnv, { verbose = false, bin = findStack
         stdout = stdout.trim();
         stderr = stderr.trim();
         if (verbose) console.log(`    sql: ${sql}\n    out: ${stdout.slice(0, 400)}${stderr ? `\n    err: ${stderr.slice(0, 400)}` : ''}`);
-        const errish = /http response status code: [45]|error|panic|FindRoute|no matching operation|cannot find matching operation|disallowed|cannot find any viable servers/i;
+        // `no satisfiable select method` is the stackql v1.0+ (omnisdk) routing failure
+        const errish = /http response status code: [45]|error|panic|FindRoute|no matching operation|cannot find matching operation|no satisfiable .* method|disallowed|cannot find any viable servers/i;
         if (errish.test(stderr)) return resolve({ rows: null, err: stderr, stdout, stderr });
         if (!stdout) return resolve({ rows: [], err: null, stdout, stderr });
         try {

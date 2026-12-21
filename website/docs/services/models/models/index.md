@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage typesafe resources using SQL
+description: "Query, deploy and manage the models resource in the typesafe models service using SQL"
 custom_edit_url: null
 image: /img/stackql-typesafe-provider-featured-image.png
 ---

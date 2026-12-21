@@ -36,10 +36,13 @@ const EXPECTED_RESOURCES = {
 
 // method -> { verb, required: [...] } per resource. The evaluation POST is
 // SELECT-routed on its three required body fields (naive body translation):
-// a statement without any of them cannot route.
+// a statement without any of them cannot route. Since stackql v1.0 (omnisdk)
+// SHOW METHODS lists required body fields with the `data__` prefix; the WHERE
+// clause still takes `state`, `model` and `questions` (the integration suite
+// asserts the wire body).
 const EXPECTED_METHODS = {
   'models.models': { list: { verb: 'SELECT', required: [] } },
-  'systemone.evaluations': { evaluate: { verb: 'SELECT', required: ['model', 'questions', 'state'] } }
+  'systemone.evaluations': { evaluate: { verb: 'SELECT', required: ['data__model', 'data__questions', 'data__state'] } }
 };
 
 // Columns each selectable resource projects (DESCRIBE EXTENDED). `answers`

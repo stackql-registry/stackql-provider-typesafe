@@ -156,8 +156,8 @@ export function declareQueryParam(pathRe, verb, param) {
 // string. Left alone, provider-utils normalize merges the members into one
 // schema that carries `type: string` plus a stray `additionalProperties: true`
 // and `items: {}`. On the SQL surface these values are always supplied as
-// strings (a JSON-looking string is sent as the JSON it encodes under naive
-// body translation), so a string is the honest type; the vendor's title,
+// strings (a JSON `state` is sent as the JSON it encodes by post_process rule
+// 7), so a string is the honest type; the vendor's title,
 // description and examples are kept verbatim. Unions with any other member
 // (ValidationError.loc items: string | integer) are untouched.
 export function lowerContentUnions() {

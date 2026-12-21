@@ -53,7 +53,8 @@ console.log(`mock API on localhost:${port}, stackql: ${findStackql()}`);
 const calls = (mark, method, p) => log.slice(mark).filter((e) => e.method === method && e.path === p);
 // `--output json` renders object columns as JSON text; accept either form
 const asJson = (v) => { if (v == null) return v; if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return v; } };
-const sqlStr = (v) => `'${(typeof v === 'string' ? v : JSON.stringify(v)).replace(/'/g, "''")}'`;
+// backslash is an escape character in a SQL string literal, so it is doubled
+const sqlStr = (v) => `'${(typeof v === 'string' ? v : JSON.stringify(v)).replace(/\\/g, '\\\\').replace(/'/g, "''")}'`;
 
 const STATE = 'Help! My payouts have been failing for 3 days.';
 const Q_NOUL = { is_urgent: { type: 'noul', instructions: 'Does this convey urgency?' } };
@@ -123,6 +124,20 @@ try {
   sPost = calls(mark, 'POST', '/v1/systemone');
   check('array state: the JSON string is sent as a JSON array', !r.err && sPost.length === 1 && Array.isArray(sPost[0].body?.state) && sPost[0].body.state.length === 3, r.err || JSON.stringify(sPost[0]?.body?.state));
 
+  // nested values, backslashes, numbers and literals survive the JSON test;
+  // text that only looks like JSON stays text
+  const nestedState = { note: 'now {please}, [thanks]', path: 'C:\\tmp', amount: -12.5e3, ok: true, none: null, tags: [{ k: 'a' }, [1, 2]] };
+  mark = log.length;
+  r = await runSql(evalSql('model', nestedState, Q_NOUL));
+  sPost = calls(mark, 'POST', '/v1/systemone');
+  check('nested object state with escapes, numbers and literals arrives intact', !r.err && sPost.length === 1 && JSON.stringify(sPost[0].body?.state) === JSON.stringify(nestedState), r.err || JSON.stringify(sPost[0]?.body?.state));
+  for (const text of ['{name}, I was charged twice {again}', '[urgent] refund me [please]', '"quoted" text', '42', 'line one\nline two {"a": 1}']) {
+    mark = log.length;
+    r = await runSql(evalSql('model', text, Q_NOUL));
+    sPost = calls(mark, 'POST', '/v1/systemone');
+    check(`text state stays a string: ${JSON.stringify(text)}`, !r.err && sPost.length === 1 && sPost[0].body?.state === text, r.err || JSON.stringify(sPost[0]?.body?.state));
+  }
+
   // retry policy: 429 then 200, 529 then 200 (POST is retryable in provider_config.json)
   mark = log.length;
   r = await runSql(evalSql('model', `${RETRY_ONCE_MARKER} ${STATE}`, Q_NOUL));
@@ -139,7 +154,8 @@ try {
   r = await runSql(evalSql('model', STATE, Q_NOUL, 'jev-typo'));
   check('unknown model -> 400 api_usage_error "Unknown model" surfaced', r.err && /400/.test(r.err) && /Unknown model: jev-typo/.test(r.err), r.err || 'no error');
   r = await runSql(`SELECT model FROM ${EVAL} WHERE state = ${sqlStr(STATE)} AND model = 'jev-latest'`);
-  check('missing `questions` cannot route (required body field)', r.err && /cannot find matching operation|no appropriate method/.test(r.err), r.err || 'no error');
+  // stackql v1.0+ (omnisdk) names the missing field: "no satisfiable select method (evaluate needs questions)"
+  check('missing `questions` cannot route (required body field)', r.err && /cannot find matching operation|no appropriate method|no satisfiable select method \(evaluate needs questions\)/.test(r.err), r.err || 'no error');
   r = await runSql(`SELECT name FROM ${PROVIDER_NAME}.models.models`, { TYPESAFE_API_KEY: undefined });
   check('TYPESAFE_API_KEY unset -> no row, error surfaced (403 or credential error)', r.err || !(r.rows && r.rows.length), JSON.stringify(r.rows));
 
